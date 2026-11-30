@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101812">
+  <meta name="description" content="Тренажёр для крупье. Определяй победителей и лучшие пять карт в техасском холдеме.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <title>Шоудаун · Тренажёр крупье</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♠</span> ШОУДАУН</div>
+      <span class="topbar-label">Тренажёр крупье</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">ТЕХАССКИЙ ХОЛДЕМ</p>
+        <h1 id="page-title">Кто забирает банк?</h1>
+      </div>
+      <form class="settings" id="settings">
+        <div class="mode-picker" id="mode-picker">
+          <span class="mode-label" id="mode-label">Режим</span>
+          <input type="hidden" id="mode" value="random">
+          <button type="button" class="mode-toggle" id="mode-toggle" aria-expanded="false" aria-controls="mode-options" aria-labelledby="mode-label mode-name"><span id="mode-name">Случайный</span></button>
+          <div class="mode-options" id="mode-options" hidden>
+            <div class="mode-option">
+              <button type="button" class="mode-choice" data-mode="random">Случайный</button>
+              <div class="mode-help">
+                <button type="button" class="mode-question" aria-label="О случайном режиме" aria-describedby="random-help">?</button>
+                <span class="mode-tooltip" id="random-help" role="tooltip">Обычная случайная раздача из перемешанной колоды. Подходит для тренировки типичных вскрытий.</span>
+              </div>
+            </div>
+            <div class="mode-option">
+              <button type="button" class="mode-choice" data-mode="challenge">Сложный</button>
+              <div class="mode-help">
+                <button type="button" class="mode-question" aria-label="О сложном режиме" aria-describedby="challenge-help">?</button>
+                <span class="mode-tooltip" id="challenge-help" role="tooltip">Чаще встречаются делёж банка и близкие руки. Сравнивай кикеры, старшие карты флеша или верхние карты стрита.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label>Игроков
+          <select id="count">
+            <option>4</option>
+            <option>5</option>
+            <option selected>6</option>
+            <option>7</option>
+            <option>8</option>
+          </select>
+        </label>
+        <button type="submit" class="button secondary" id="new-deal">Новая раздача</button>
+      </form>
+    </section>
+
+    <div class="workspace">
+      <div class="table-area">
+        <section class="felt" aria-labelledby="board-title">
+          <div class="felt-head">
+            <div class="board-heading">
+              <span class="status-dot" aria-hidden="true"></span>
+              <h2 id="board-title">Общие карты</h2>
+            </div>
+            <div class="active-mode" id="active-mode"></div>
+          </div>
+          <span class="felt-suit left" aria-hidden="true">♣</span>
+          <span class="felt-suit right" aria-hidden="true">♠</span>
+          <div class="board" id="board" aria-label="Общие карты"></div>
+          <div class="felt-footer" id="felt-footer"></div>
+        </section>
+
+        <section class="players-section" aria-labelledby="players-title">
+          <div class="section-head">
+            <h2 id="players-title">Игроки</h2>
+            <p id="player-hint">Отметь всех с лучшей рукой</p>
+          </div>
+          <div class="players" id="players"></div>
+        </section>
+      </div>
+
+      <aside class="sidebar" aria-label="Ответ и статистика">
+        <section class="panel answer-panel" aria-labelledby="answer-title">
+          <div class="answer-head">
+            <h2 id="answer-title">Твой ответ</h2>
+            <div class="timer" id="timer" aria-label="Время ответа">00:00</div>
+          </div>
+          <div class="answer-body" id="answer-body">
+            <p class="muted" id="answer-note">Выбери победителя. При равенстве отметь всех, кто делит банк.</p>
+            <div class="selected-players" id="selected-players"></div>
+            <details id="details" hidden>
+              <summary>Указать комбинацию и карты</summary>
+              <div id="answer-details"></div>
+            </details>
+          </div>
+          <div id="result" class="result" hidden aria-live="polite"></div>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button type="button" class="button primary" id="check" disabled>Проверить ответ</button>
+        </section>
+
+        <section class="panel stats-panel" aria-labelledby="stats-title">
+          <div class="stats-head">
+            <h2 id="stats-title">Прогресс</h2>
+            <span class="stats-mode" id="stats-mode"></span>
+          </div>
+          <div class="stats-grid">
+            <div><strong id="accuracy">—</strong><span>Точность</span></div>
+            <div><strong id="average">—</strong><span>Среднее*</span></div>
+            <div><strong id="record">—</strong><span>Рекорд*</span></div>
+          </div>
+          <p id="stats-caption" class="stats-caption">* Время верных ответов</p>
+          <ol id="history" class="history" aria-label="Последние ответы"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <button type="button" class="guide-trigger" id="open-guide" aria-label="Справочник комбинаций" aria-haspopup="dialog" title="Справочник комбинаций">?</button>
+  <dialog class="guide" id="guide" aria-labelledby="guide-title" aria-describedby="guide-intro">
+    <header class="guide-header">
+      <div>
+        <h2 id="guide-title">Комбинации в холдеме</h2>
+        <p id="guide-intro">От самой сильной к самой слабой. Для каждой руки выбирай лучшие пять карт из семи доступных.</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="guide-close" aria-label="Закрыть справочник" autofocus>×</button>
+      </form>
+    </header>
+    <ol class="guide-list" id="guide-list"></ol>
+  </dialog>
+</body>
+</html>
